@@ -1,0 +1,378 @@
+{
+  "name": "13 Daten aus mehreren Systemen verbinden",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        -16
+      ],
+      "id": "8b1239d1-3275-4a9a-9d81-f06e333a9552",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://jsonplaceholder.typicode.com/todos",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -144,
+        -16
+      ],
+      "id": "2838763e-f3d5-4d97-9a86-df75a8264b6c",
+      "name": "Todos abrufen"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cca15b31-68f2-4933-8b3a-58da3653695c",
+              "name": "todoId",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "9179c9e4-3483-404f-91dc-dcba190ea181",
+              "name": "userId",
+              "value": "={{ $json.userId }}",
+              "type": "number"
+            },
+            {
+              "id": "2798bdde-9f06-4fed-8903-f0a110d2ec5b",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "5d6a8caf-508d-4058-8058-6d1c460d78af",
+              "name": "completed",
+              "value": "={{ $json.completed }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        80,
+        -16
+      ],
+      "id": "be3655c5-cc62-4172-8e23-5c7dc97c03db",
+      "name": "Todos normalisieren"
+    },
+    {
+      "parameters": {
+        "url": "https://jsonplaceholder.typicode.com/users",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -144,
+        176
+      ],
+      "id": "f7bb9874-e1ef-4259-925f-aad5f9f9bb1d",
+      "name": "Benutzer abrufen"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "26187d15-d0bb-4fb8-a376-35b07ae1bca5",
+              "name": "userId",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "a671e67e-370a-4989-9f0c-952db8798877",
+              "name": "userName",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "d937eaf3-2483-4900-bab7-3a0bb64e6667",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        48,
+        176
+      ],
+      "id": "6c6aac89-8cc9-4ded-a4bd-1a7566d2ab68",
+      "name": "Benutzer normalisieren"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "userId",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        272,
+        176
+      ],
+      "id": "3941f4d6-12f8-46b8-97b3-4b341a0c3abb",
+      "name": "Todos mit Benutzern verbinden"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "091bdd0f-c971-4b03-99a1-dc8ec9d8934e",
+              "leftValue": "={{ $json.completed }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -160,
+        416
+      ],
+      "id": "4dee02d0-985f-4942-9f99-1e3fe7dd27fa",
+      "name": "offene Todos filtern"
+    },
+    {
+      "parameters": {
+        "jsCode": "const todos = $input.all().map(item => item.json);\n\nconst users = new Set(\n  todos.map(todo => todo.userId)\n);\n\nconst openTodoCount = todos.length;\nconst userCount = users.size;\n\nconst html = `\n  <h1>Aufgabenbericht</h1>\n  <p>Aktuell sind <strong>${openTodoCount} Todos offen</strong>.</p>\n  <p>Die offenen Aufgaben verteilen sich auf\n     <strong>${userCount} Benutzer</strong>.</p>\n`;\n\nreturn [\n  {\n    json: {\n      subject: `Aufgabenbericht: ${openTodoCount} offene Todos`,\n      openTodoCount,\n      userCount,\n      html,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        416
+      ],
+      "id": "a7c78fd3-4374-4ce4-86d9-26ad5f822e36",
+      "name": "Aufgabenbericht erstellen"
+    },
+    {
+      "parameters": {
+        "fromEmail": "hello@spielprinzip.com",
+        "toEmail": "hello@friendlybytes.net",
+        "subject": "={{ $json.subject }}",
+        "html": "={{ $json.html }}",
+        "options": {
+          "fileAttachments": "data"
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        672
+      ],
+      "id": "f9dce07d-9753-4f25-8526-a889a77d2a6d",
+      "name": "Send an Email",
+      "webhookId": "a06052a1-24c9-4fc5-9223-3ca72a814338",
+      "credentials": {
+        "smtp": {
+          "id": "bg14RmMYrZ5GAyXb",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -176,
+        672
+      ],
+      "id": "5688792d-56a8-438a-9036-f863e29c472e",
+      "name": "CSV-Datei erstellen"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        32,
+        672
+      ],
+      "id": "04d546a5-75f4-4cd7-9bb0-0cc82e32e09d",
+      "name": "Bericht und CSV verbinden"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Todos abrufen",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Benutzer abrufen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Todos abrufen": {
+      "main": [
+        [
+          {
+            "node": "Todos normalisieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Benutzer abrufen": {
+      "main": [
+        [
+          {
+            "node": "Benutzer normalisieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Benutzer normalisieren": {
+      "main": [
+        [
+          {
+            "node": "Todos mit Benutzern verbinden",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Todos normalisieren": {
+      "main": [
+        [
+          {
+            "node": "Todos mit Benutzern verbinden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Todos mit Benutzern verbinden": {
+      "main": [
+        [
+          {
+            "node": "offene Todos filtern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "offene Todos filtern": {
+      "main": [
+        [
+          {
+            "node": "Aufgabenbericht erstellen",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CSV-Datei erstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufgabenbericht erstellen": {
+      "main": [
+        [
+          {
+            "node": "Bericht und CSV verbinden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CSV-Datei erstellen": {
+      "main": [
+        [
+          {
+            "node": "Bericht und CSV verbinden",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Bericht und CSV verbinden": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "50219488-1e35-452b-ba6e-811f37cfc65b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "WveW074g3ekidI6h",
+  "tags": [
+    {
+      "updatedAt": "2026-10-16T10:20:03.390Z",
+      "createdAt": "2026-10-16T10:20:03.390Z",
+      "id": "ZWuU73B7KrXLvlnh",
+      "name": "n8n-book"
+    }
+  ]
+}

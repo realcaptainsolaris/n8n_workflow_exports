@@ -1,0 +1,84 @@
+{
+  "name": "06 Kundennamen formatieren",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "firstName"
+            },
+            {
+              "name": "lastName"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "597148c0-c8a1-4f84-96bc-95d052e2979e",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e5ad9e02-ec0c-4836-946c-1fcdd601530e",
+              "name": "fullName",
+              "value": "={{ $json.firstName }} {{ $json.lastName }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c618a114-0bc5-4fa0-983a-5f9aa90d5827",
+      "name": "Vollständigen Namen erzeugen"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Vollständigen Namen erzeugen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "07a37d8d-83bd-453a-b0b7-8b959ebc00c3",
+  "meta": {
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "wlhSowbNoS1PMVJh",
+  "tags": [
+    {
+      "updatedAt": "2026-10-16T10:20:03.390Z",
+      "createdAt": "2026-10-16T10:20:03.390Z",
+      "id": "ZWuU73B7KrXLvlnh",
+      "name": "n8n-book"
+    }
+  ]
+}

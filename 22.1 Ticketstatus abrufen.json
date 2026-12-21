@@ -1,0 +1,98 @@
+{
+  "name": "22.1 Ticketstatus abrufen",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "ticketId"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -432,
+        -512
+      ],
+      "id": "2b058cc0-19b9-4dea-99d0-30017c1202a4",
+      "name": "Ticketstatus Anfrage"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a360b35e-09bc-4c73-a2f8-ca6a523202f3",
+              "name": "ticketId",
+              "value": "={{ $json.ticketId }}",
+              "type": "string"
+            },
+            {
+              "id": "30b7f1d5-0ec0-40cb-84e3-0dd4a1b0e432",
+              "name": "status",
+              "value": "in_progress",
+              "type": "string"
+            },
+            {
+              "id": "6f57f00d-938b-4336-8be4-e3d85d1790fc",
+              "name": "assignedTeam",
+              "value": "Technical Support",
+              "type": "string"
+            },
+            {
+              "id": "a7f3c78f-ea83-4936-bada-f10338181bcd",
+              "name": "lastUpdate",
+              "value": "2026-08-31",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -208,
+        -512
+      ],
+      "id": "a75150f0-1b09-4fa0-86b4-9defe6515923",
+      "name": "Ticketstatus"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Ticketstatus Anfrage": {
+      "main": [
+        [
+          {
+            "node": "Ticketstatus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f27d5c6d-fca0-44c3-b771-f824c05cda2c",
+  "meta": {
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "ZwDxKK9qBfNNQOWO",
+  "tags": [
+    {
+      "updatedAt": "2026-10-16T10:20:03.390Z",
+      "createdAt": "2026-10-16T10:20:03.390Z",
+      "id": "ZWuU73B7KrXLvlnh",
+      "name": "n8n-book"
+    }
+  ]
+}

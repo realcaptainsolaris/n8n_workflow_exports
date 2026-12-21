@@ -1,0 +1,218 @@
+{
+  "name": "10 REST API Grundlagen",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        0
+      ],
+      "id": "f026ae7e-814e-4ec3-a1ef-4ef9d1d0b73a",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://jsonplaceholder.typicode.com/todos/1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        32,
+        -320
+      ],
+      "id": "a7848d12-fb2a-424f-8200-b312692aac7f",
+      "name": "Todos abrufen",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://jsonplaceholder.typicode.com/todos",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "=userId",
+              "value": "={{ 1 }}"
+            },
+            {
+              "name": "title",
+              "value": "n8n API kennenlernen"
+            },
+            {
+              "name": "completed",
+              "value": "={{false}}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        32,
+        -96
+      ],
+      "id": "f21abb89-9f54-45c5-b17f-1134cbb2068b",
+      "name": "Todo anlegen"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "https://jsonplaceholder.typicode.com/todos/1",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "completed",
+              "value": "={{ true }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        48,
+        128
+      ],
+      "id": "55c7ceac-4c34-48aa-a26b-2ed8cd1759c5",
+      "name": "Todo Status ändern"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "https://jsonplaceholder.typicode.com/todos/1",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "userId",
+              "value": "={{ 1 }}"
+            },
+            {
+              "name": "id",
+              "value": "={{ 1 }}"
+            },
+            {
+              "name": "title",
+              "value": "Todo vollständig mit PUT ersetzt"
+            },
+            {
+              "name": "completed",
+              "value": "={{ true }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        48,
+        336
+      ],
+      "id": "c74f0254-5445-48c1-8965-ca3700201273",
+      "name": "Todo vollständig ersetzen"
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "https://jsonplaceholder.typicode.com/todos/1",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -144,
+        352
+      ],
+      "id": "7515bd29-22ed-4984-8e93-ae405916ad8c",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Todos abrufen",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Todo anlegen",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Todo Status ändern",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Todo vollständig ersetzen",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Todos abrufen": {
+      "main": [
+        []
+      ]
+    },
+    "Todo anlegen": {
+      "main": [
+        []
+      ]
+    },
+    "Todo Status ändern": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "14ae9e8d-1720-44f3-afd4-4e7fde17c416",
+  "meta": {
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "96EJvgOdYJNyWAM9",
+  "tags": [
+    {
+      "updatedAt": "2026-10-16T10:20:03.390Z",
+      "createdAt": "2026-10-16T10:20:03.390Z",
+      "id": "ZWuU73B7KrXLvlnh",
+      "name": "n8n-book"
+    }
+  ]
+}

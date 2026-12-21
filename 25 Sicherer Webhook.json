@@ -1,0 +1,152 @@
+{
+  "name": "25 Sicherer Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "customer-status",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -560,
+        -368
+      ],
+      "id": "0c677869-d145-478e-a3dc-f64b0852b610",
+      "name": "Kundenstatus empfangen",
+      "webhookId": "6e7fb367-7cf9-45fc-94b6-8e7ed69ef41d",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "MBXJyadVXzCrunzJ",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "20037014-c815-4d93-abc7-80f5d92f161f",
+              "leftValue": "={{ $json.body.status }}",
+              "rightValue": "active",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "5f450c45-ef8d-40e8-bd03-3c622beebf88",
+              "leftValue": "={{ $json.body.status }}",
+              "rightValue": "inactive",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -336,
+        -368
+      ],
+      "id": "d1fb1edc-8673-42eb-9734-520d77773514",
+      "name": "Payload gültig?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"error\": \"invalid_payload\",\n  \"message\": \"status must be active or inactive\"\n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -64,
+        -352
+      ],
+      "id": "86f5e3d0-913b-422f-96eb-2440a7212f22",
+      "name": "Ungültigen Payload ablehnen"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": true,\n  \"message\": \"customer status accepted\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -112,
+        -464
+      ],
+      "id": "697223a2-4c78-461b-9db0-dac0507d4233",
+      "name": "Gültigen Payload bestätigen"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Kundenstatus empfangen": {
+      "main": [
+        [
+          {
+            "node": "Payload gültig?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payload gültig?": {
+      "main": [
+        [
+          {
+            "node": "Gültigen Payload bestätigen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ungültigen Payload ablehnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5495f0bf-54b6-4e26-99ab-5d063571d458",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "Z3L4FVihv5nE0SL7",
+  "tags": []
+}

@@ -1,0 +1,127 @@
+{
+  "name": "03 - Täglicher Bericht",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -288,
+        0
+      ],
+      "id": "86173b3f-601a-40f6-82f0-d99f7ff32fa1",
+      "name": "Täglich um 7:30 Uhr"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1fe3758-13db-432b-8952-ebf0d887c0e1",
+              "name": "newCustomers",
+              "value": 12,
+              "type": "number"
+            },
+            {
+              "id": "0f9b96b3-1ee6-4cd7-a288-4c231481a4fe",
+              "name": "openTickets",
+              "value": 7,
+              "type": "number"
+            },
+            {
+              "id": "b50b1464-6db2-4500-b449-bc3c309a17f6",
+              "name": "revenue",
+              "value": 2840.5,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -96,
+        0
+      ],
+      "id": "f0397829-366b-4840-805c-e9773e2852ad",
+      "name": "Berichtsdaten"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "86479caf-40fc-4ec3-bba7-be758d3ad1da",
+              "name": "report",
+              "value": "=Tagesbericht: {{ $json.newCustomers }} neue Kunden, {{ $json.openTickets }} offene Tickets, Umsatz: {{ $json.revenue }} EUR",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        128,
+        0
+      ],
+      "id": "e9e96439-1188-4608-b786-b1a9a129b73f",
+      "name": "Tagesbericht erstellen"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Täglich um 7:30 Uhr": {
+      "main": [
+        [
+          {
+            "node": "Berichtsdaten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Berichtsdaten": {
+      "main": [
+        [
+          {
+            "node": "Tagesbericht erstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8b47eb90-0753-487a-ab0a-d6d54e321c3f",
+  "meta": {
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "AGGAzKEVYpIlphmJ",
+  "tags": [
+    {
+      "updatedAt": "2026-10-16T10:20:03.390Z",
+      "createdAt": "2026-10-16T10:20:03.390Z",
+      "id": "ZWuU73B7KrXLvlnh",
+      "name": "n8n-book"
+    }
+  ]
+}

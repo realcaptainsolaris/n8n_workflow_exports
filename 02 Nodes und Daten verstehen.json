@@ -1,0 +1,333 @@
+{
+  "name": "02 Nodes und Daten verstehen",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3e74041a-369c-4ceb-bd94-a811e04afdc9",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "27d94839-9688-44be-b710-8e3fe9c5217a",
+              "name": "customers",
+              "value": "=[\n  {\n    \"id\": \"c-1042\",\n    \"name\": \"Mila Schneider\",\n    \"email\": \"mila@example.com\",\n    \"newsletter\": true\n  },\n  {\n    \"id\": \"c-1043\",\n    \"name\": \"Jonas Weber\",\n    \"email\": \"jonas@example.com\",\n    \"newsletter\": false\n  },\n  {\n    \"id\": \"c-1044\",\n    \"name\": \"Mara Klein\",\n    \"email\": \"mara@example.com\",\n    \"newsletter\": true\n  }\n]",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "28adf067-e42b-4196-84b4-cbec45359548",
+      "name": "Kundendaten"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "customers",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "c4ec9ee5-9490-4763-8360-9c562ff06067",
+      "name": "Kunden aufteilen"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "20653680-fc74-4fff-ba46-460ed25ac048",
+              "name": "greeting",
+              "value": "=Hallo {{ $json.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        640,
+        0
+      ],
+      "id": "bf147b6c-76f9-422c-9a1c-1e84e22f65ea",
+      "name": "Kundendaten erweitern"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "60bef580-e9c8-4a2e-af4f-88e72165c248",
+              "name": "address",
+              "value": "={\n  \"street\": \"Beispielstraße 12\",\n  \"zip\": \"50667\",\n  \"city\": \"Köln\",\n  \"country\": \"DE\"\n}",
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        16,
+        288
+      ],
+      "id": "9f3a0f49-2eb7-4d9f-9d31-400aca1a1a45",
+      "name": "Adresse ergänzen"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f3db4d7f-b273-48f9-9d7f-35be64d96e87",
+              "name": "location",
+              "value": "={{ $json.address.city }}, {{ $json.address.country }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        192,
+        288
+      ],
+      "id": "b5b81159-2329-4ed6-b043-089ff93ecc7e",
+      "name": "Adresse auswerten"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d1d2f69e-843e-494a-8c10-ac396cbc3605",
+              "name": "customerId",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "a7b15b4d-8a08-4443-8c95-7b68219ebdc5",
+              "name": "displayName",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "dd065f10-560e-4e68-b833-16c8b76275e1",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "30dcbb8a-6685-497a-ad95-ec1630b8342e",
+              "name": "location",
+              "value": "={{ $json.location }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        624,
+        288
+      ],
+      "id": "6f1633ab-5a23-4fee-9af1-75a90be3a73b",
+      "name": "CRM Daten auswerten"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "fea03991-01a5-4ef0-ad96-99d95104b86b",
+              "leftValue": "={{ $json.newsletter }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        400,
+        288
+      ],
+      "id": "0581848d-1adc-4cfd-bf30-181cc5c4bffe",
+      "name": "Newsletter Kunden filtern"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dba98a16-14bf-476b-a747-b9639f50f69d",
+              "name": "originalStreet",
+              "value": "={{ $('Adresse ergänzen').item.json.address.street }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        848,
+        288
+      ],
+      "id": "7fd3889c-8c2d-4f4e-97c3-16d8ab0ae654",
+      "name": "Quelldaten referenzieren"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Kundendaten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kundendaten": {
+      "main": [
+        [
+          {
+            "node": "Kunden aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kunden aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Kundendaten erweitern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kundendaten erweitern": {
+      "main": [
+        [
+          {
+            "node": "Adresse ergänzen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Adresse ergänzen": {
+      "main": [
+        [
+          {
+            "node": "Adresse auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Adresse auswerten": {
+      "main": [
+        [
+          {
+            "node": "Newsletter Kunden filtern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Newsletter Kunden filtern": {
+      "main": [
+        [
+          {
+            "node": "CRM Daten auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM Daten auswerten": {
+      "main": [
+        [
+          {
+            "node": "Quelldaten referenzieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1777f3e4-1a41-4e8b-8e6d-e05642a680b1",
+  "meta": {
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "xHzUe2oO3Uh6GzIT",
+  "tags": [
+    {
+      "updatedAt": "2026-10-16T10:20:03.390Z",
+      "createdAt": "2026-10-16T10:20:03.390Z",
+      "id": "ZWuU73B7KrXLvlnh",
+      "name": "n8n-book"
+    }
+  ]
+}

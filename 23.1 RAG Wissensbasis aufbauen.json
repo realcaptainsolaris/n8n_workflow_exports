@@ -1,0 +1,267 @@
+{
+  "name": "23.1 RAG Wissensbasis aufbauen",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 3
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        80,
+        -16
+      ],
+      "id": "28557582-4b67-425f-8921-636201ec6dfd",
+      "name": "Tägliche Aktualisierung"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "bucketName": "eventmanager-media",
+        "returnAll": true,
+        "options": {
+          "folderKey": "media/documents/n8n/chapter14/company/"
+        }
+      },
+      "type": "n8n-nodes-base.awsS3",
+      "typeVersion": 2,
+      "position": [
+        304,
+        -16
+      ],
+      "id": "1b3b4364-491b-4ce5-bbfb-acdb0a14d8c8",
+      "name": "Unternehmensdokumente finden",
+      "credentials": {
+        "aws": {
+          "id": "Cb0VCjTODJZgTYgV",
+          "name": "AWS (IAM) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "bucketName": "eventmanager-media",
+        "fileKey": "={{ $json.Key }}"
+      },
+      "type": "n8n-nodes-base.awsS3",
+      "typeVersion": 2,
+      "position": [
+        528,
+        -16
+      ],
+      "id": "70c99b2d-16ad-4bfe-bc62-a7749fea1c12",
+      "name": "Unternehmensdokument herunterladen",
+      "credentials": {
+        "aws": {
+          "id": "Cb0VCjTODJZgTYgV",
+          "name": "AWS (IAM) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        64,
+        208
+      ],
+      "id": "01e52fbd-f0b5-472e-b919-bc4d4ad8a18b",
+      "name": "Dokumentinhalt extrahieren"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "northstar_company_knowledge",
+          "mode": "list"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        208
+      ],
+      "id": "3e1654cc-1cfe-4ea7-ab54-c85a12df818d",
+      "name": "Wissensbasis speichern"
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.data }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source",
+                "value": "={{ $('Unternehmensdokument herunterladen').item.json.Key }}"
+              },
+              {
+                "name": "etag",
+                "value": "={{ $('Unternehmensdokument herunterladen').item.json.ETag }}"
+              },
+              {
+                "name": "lastModified",
+                "value": "={{ $('Unternehmensdokument herunterladen').item.json.LastModified }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        432,
+        416
+      ],
+      "id": "4a33a27f-bd8d-489e-970c-42571d29403e",
+      "name": "Dokumente für RAG vorbereiten"
+    },
+    {
+      "parameters": {
+        "chunkSize": 800,
+        "chunkOverlap": 150,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        528,
+        624
+      ],
+      "id": "daf83005-0e06-442e-afc9-998cc77dbcff",
+      "name": "Dokumente in Chunks aufteilen"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        288,
+        448
+      ],
+      "id": "3c71815b-cf09-4a02-bac4-33d851615212",
+      "name": "Embeddings erzeugen",
+      "credentials": {
+        "openAiApi": {
+          "id": "OT4ptdx7gY4JjzQZ",
+          "name": "OpenAI account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Tägliche Aktualisierung": {
+      "main": [
+        [
+          {
+            "node": "Unternehmensdokumente finden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unternehmensdokumente finden": {
+      "main": [
+        [
+          {
+            "node": "Unternehmensdokument herunterladen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unternehmensdokument herunterladen": {
+      "main": [
+        [
+          {
+            "node": "Dokumentinhalt extrahieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dokumentinhalt extrahieren": {
+      "main": [
+        [
+          {
+            "node": "Wissensbasis speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dokumente für RAG vorbereiten": {
+      "ai_document": [
+        [
+          {
+            "node": "Wissensbasis speichern",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dokumente in Chunks aufteilen": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Dokumente für RAG vorbereiten",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings erzeugen": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Wissensbasis speichern",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5a218ea9-c33e-48fc-b7c8-91c27dfd2d6c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "6uwHkH8573tmy0o0",
+  "tags": [
+    {
+      "updatedAt": "2026-10-16T10:20:03.390Z",
+      "createdAt": "2026-10-16T10:20:03.390Z",
+      "id": "ZWuU73B7KrXLvlnh",
+      "name": "n8n-book"
+    }
+  ]
+}

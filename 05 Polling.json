@@ -1,0 +1,149 @@
+{
+  "name": "05 Polling",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -320,
+        0
+      ],
+      "id": "e7d3d376-d29e-45a1-a17c-40bf387c49fd",
+      "name": "Alle 5 Minuten prüfen"
+    },
+    {
+      "parameters": {
+        "url": "https://jsonplaceholder.typicode.com/todos/4",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -112,
+        0
+      ],
+      "id": "e1a1df9b-3dbe-42e7-8094-269b52410ca6",
+      "name": "Datenquelle abfragen"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "957cfef5-b4e4-4f04-840e-f4a080533424",
+              "leftValue": "={{ $json.completed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        112,
+        0
+      ],
+      "id": "31f6bbf5-92c2-4926-87b5-818ec1fce9ab",
+      "name": "Auf Status reagieren"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "40f658a7-31ce-4d5f-ae32-ee3ec92c2583",
+              "name": "message",
+              "value": "=Aufgabe {{ $json.id }} wurde erledigt: {{ $json.title }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        336,
+        -96
+      ],
+      "id": "38405ad8-6da2-464f-ab28-c3b0f19f6141",
+      "name": "Aufgabe erledigt melden"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Alle 5 Minuten prüfen": {
+      "main": [
+        [
+          {
+            "node": "Datenquelle abfragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datenquelle abfragen": {
+      "main": [
+        [
+          {
+            "node": "Auf Status reagieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auf Status reagieren": {
+      "main": [
+        [
+          {
+            "node": "Aufgabe erledigt melden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "00aaa6ea-2442-4963-95a2-f12e443c8a0b",
+  "meta": {
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "mNmk6ESXLZC5GIR7",
+  "tags": [
+    {
+      "updatedAt": "2026-10-16T10:20:03.390Z",
+      "createdAt": "2026-10-16T10:20:03.390Z",
+      "id": "ZWuU73B7KrXLvlnh",
+      "name": "n8n-book"
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "name": "30 Kundenprüfung",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      customer_id: \"K101\",\n      name: \"Eva Sommer\",\n      email: \"eva@example.com\",\n    },\n  },\n  {\n    json: {\n      customer_id: \"K102\",\n      name: \"Felix Braun\",\n      email: \"ungueltig\",\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -64,
+        -512
+      ],
+      "id": "290c2208-7508-47ab-ac74-65583a8c8fc9",
+      "name": "Testkunden erzeugen"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "9YwbReyZVhKelOoS",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/9YwbReyZVhKelOoS",
+          "cachedResultName": "29 Kundendaten validieren"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer_id": "={{ $json.customer_id }}",
+            "name": "={{ $json.name }}",
+            "email": "={{ $json.email }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customer_id",
+              "displayName": "customer_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -352,
+        -224
+      ],
+      "id": "ae8fb497-b552-4f8c-b028-663152dcb031",
+      "name": "Kundendaten validieren aufrufen"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        -512
+      ],
+      "id": "7f60d7aa-2519-4712-a97f-4bb09875c42e",
+      "name": "Prüfung manuell starten"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Testkunden erzeugen": {
+      "main": [
+        [
+          {
+            "node": "Kundendaten validieren aufrufen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kundendaten validieren aufrufen": {
+      "main": [
+        []
+      ]
+    },
+    "Prüfung manuell starten": {
+      "main": [
+        [
+          {
+            "node": "Testkunden erzeugen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "41f10fa2-4f40-4f7b-9765-582ff7c3065b",
+  "meta": {
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "BbEAQejlGB8BsziM",
+  "tags": []
+}

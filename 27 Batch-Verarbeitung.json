@@ -1,0 +1,199 @@
+{
+  "name": "27 Batch-Verarbeitung",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        -960
+      ],
+      "id": "80de1cc9-e03a-4aca-ba23-72b2642bff00",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "return Array.from({ length: 1000 }, (_, index) => ({\n  json: {\n    id: index + 1,\n    value: `Datensatz ${index + 1}`,\n  },\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -352,
+        -960
+      ],
+      "id": "1b3c9999-95c9-4ead-895f-9d16e4abf087",
+      "name": "Testdaten erzeugen"
+    },
+    {
+      "parameters": {
+        "jsCode": "const processedAt = new Date().toISOString();\n\nreturn items.map(item => ({\n  json: {\n    id: item.json.id,\n    value: item.json.value.trim().toUpperCase(),\n    processedAt,\n  },\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        144,
+        -944
+      ],
+      "id": "fe4c1b1c-7f2c-43a3-a1fa-cbd233bd5cf7",
+      "name": "Daten verarbeiten"
+    },
+    {
+      "parameters": {
+        "batchSize": 25,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -112,
+        -960
+      ],
+      "id": "5ef52054-bc8b-4d69-89fa-d263b5067c32",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "const batchSize = items.length;\n\nreturn [{\n  json: {\n    sent: true,\n    recordsSent: batchSize,\n    firstId: items[0].json.id,\n    lastId: items[batchSize - 1].json.id,\n    message: `${batchSize} Datensätze als Batch übertragen`,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -528,
+        -656
+      ],
+      "id": "9c3265b3-a260-4f27-a15e-059d73947094",
+      "name": "Batch an API senden"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    timestamp: new Date().toISOString(),\n    level: \"info\",\n    event: \"batch_sent\",\n    executionId: $execution.id,\n    workflowName: $workflow.name,\n    recordsSent: $json.recordsSent,\n    firstId: $json.firstId,\n    lastId: $json.lastId,\n    status: \"success\",\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        -656
+      ],
+      "id": "a789720b-e5ac-4c73-95fe-846a1787af91",
+      "name": "Log-Eintrag erzeugen"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO workflow_log (\n    timestamp,\n    level,\n    event,\n    execution_id,\n    workflow_name,\n    records_sent,\n    first_id,\n    last_id,\n    status\n)\nVALUES (\n    $1, $2, $3, $4, $5, $6, $7, $8, $9\n);",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.timestamp,\n  $json.level,\n  $json.event,\n  $json.executionId,\n  $json.workflowName,\n  $json.recordsSent,\n  $json.firstId,\n  $json.lastId,\n  $json.status\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        -112,
+        -656
+      ],
+      "id": "7c4338ca-2bb5-4600-bb47-a2b08cb8bf45",
+      "name": "Log in PostgreSQL speichern",
+      "credentials": {
+        "postgres": {
+          "id": "qZJYJ2jXqTlsydbk",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Testdaten erzeugen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Testdaten erzeugen": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Daten verarbeiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daten verarbeiten": {
+      "main": [
+        [
+          {
+            "node": "Batch an API senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch an API senden": {
+      "main": [
+        [
+          {
+            "node": "Log-Eintrag erzeugen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log-Eintrag erzeugen": {
+      "main": [
+        [
+          {
+            "node": "Log in PostgreSQL speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log in PostgreSQL speichern": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "df76a7dc-ada2-4125-a7ff-73d766385a45",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "Kv2D78rfgyueXiW9",
+  "tags": []
+}

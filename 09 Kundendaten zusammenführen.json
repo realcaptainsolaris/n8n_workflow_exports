@@ -1,0 +1,167 @@
+{
+  "name": "09 Kundendaten zusammenführen",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        0
+      ],
+      "id": "f44f5c62-8a15-4505-bc89-79f693ede2b1",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://playground.spielprinzip.com/customer_crm.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -48,
+        0
+      ],
+      "id": "5ce1456d-e4c0-43ef-8453-bdb67a6e2b25",
+      "name": "CRM Daten laden"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        176,
+        0
+      ],
+      "id": "413b068e-3db2-4f85-9614-4c53a200591d",
+      "name": "CRM Daten extrahieren"
+    },
+    {
+      "parameters": {
+        "url": "https://playground.spielprinzip.com/customer_erp.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -48,
+        240
+      ],
+      "id": "da99d220-9c7e-44ba-9062-882ced034b54",
+      "name": "ERP Daten laden"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        176,
+        240
+      ],
+      "id": "3c402537-512c-40d0-bf8d-e1571c6ec27c",
+      "name": "ERP Daten extrahieren"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "customerId",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        400,
+        0
+      ],
+      "id": "d0eede2c-7c98-4d6a-83af-236e19aff4a6",
+      "name": "Kundendaten zusammenführen"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "CRM Daten laden",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "ERP Daten laden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM Daten laden": {
+      "main": [
+        [
+          {
+            "node": "CRM Daten extrahieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ERP Daten laden": {
+      "main": [
+        [
+          {
+            "node": "ERP Daten extrahieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM Daten extrahieren": {
+      "main": [
+        [
+          {
+            "node": "Kundendaten zusammenführen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ERP Daten extrahieren": {
+      "main": [
+        [
+          {
+            "node": "Kundendaten zusammenführen",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b38e2c13-dba9-4883-a0d1-9906a9b4003e",
+  "meta": {
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "49vX4JtogrhM4iJO",
+  "tags": [
+    {
+      "updatedAt": "2026-10-16T10:20:03.390Z",
+      "createdAt": "2026-10-16T10:20:03.390Z",
+      "id": "ZWuU73B7KrXLvlnh",
+      "name": "n8n-book"
+    }
+  ]
+}

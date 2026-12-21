@@ -1,0 +1,110 @@
+{
+  "name": "16 Code in n8n",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        -448
+      ],
+      "id": "3fa59bc6-ca4e-4b10-b8b6-8c50be9414b8",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      firstName: \"  Anna\",\n      lastName: \"Becker  \",\n      email: \"  ANNA.BECKER@EXAMPLE.COM \",\n      orders: [129.90, 49.50, 89.00],\n      status: \"active\",\n    },\n  },\n  {\n    json: {\n      firstName: \"Max\",\n      lastName: \"Mustermann\",\n      email: \"MAX.MUSTERMANN@EXAMPLE.COM\",\n      orders: [19.90],\n      status: \"active\",\n    },\n  },\n  {\n    json: {\n      firstName: \"Lisa\",\n      lastName: \"Schmidt\",\n      email: \" lisa.schmidt@example.com \",\n      orders: [97.90],\n      status: \"inactive\",\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        -448
+      ],
+      "id": "8b12c31d-7dd9-4a22-8fc1-0f81d3e002dc",
+      "name": "Testdaten vorbereiten"
+    },
+    {
+      "parameters": {
+        "jsCode": "function normalizeText(value) {\n  return typeof value === \"string\" ? value.trim() : \"\";\n}\n\nfunction normalizeEmail(value) {\n  return normalizeText(value).toLowerCase();\n}\n\nfunction calculateTotal(orders) {\n  return orders.reduce((sum, amount) => sum + amount, 0);\n}\n\nconst items = $input.all();\n\nreturn items.map((item) => {\n  const firstName = normalizeText(item.json.firstName);\n  const lastName = normalizeText(item.json.lastName);\n  const email = normalizeEmail(item.json.email);\n  const orders = item.json.orders ?? [];\n  const totalAmount = calculateTotal(orders);\n\n  return {\n    json: {\n      fullName: `${firstName} ${lastName}`,\n      email,\n      status: item.json.status ?? \"unknown\",\n      orderCount: orders.length,\n      totalAmount: Math.round(totalAmount * 100) / 100,\n      customerType: orders.length >= 3 ? \"regular\" : \"standard\",\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        -448
+      ],
+      "id": "ae6a84ff-97d7-49b8-aa22-731a40425fdc",
+      "name": "Kundendaten normalisieren"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map((item) => {\n  const { fullName, email, orderCount, totalAmount } = item.json;\n  const errors = [];\n\n  if (!fullName) {\n    errors.push(\"fullName is required\");\n  }\n\n  if (!email || !email.includes(\"@\")) {\n    errors.push(\"email must be valid\");\n  }\n\n  if (!Number.isInteger(orderCount) || orderCount < 1) {\n    errors.push(\"orderCount must be at least 1\");\n  }\n\n  if (typeof totalAmount !== \"number\" || totalAmount <= 0) {\n    errors.push(\"totalAmount must be greater than 0\");\n  }\n\n  if (errors.length > 0) {\n    throw new Error(\n      `Validation failed for ${email || \"<unknown>\"}: ${errors.join(\"; \")}`,\n    );\n  }\n\n  return item;\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        -448
+      ],
+      "id": "b223544b-db92-40a3-82cf-904ecc895932",
+      "name": "Kundendaten validieren"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Testdaten vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Testdaten vorbereiten": {
+      "main": [
+        [
+          {
+            "node": "Kundendaten normalisieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kundendaten normalisieren": {
+      "main": [
+        [
+          {
+            "node": "Kundendaten validieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3de54489-6b84-42f4-862f-deab90e29627",
+  "meta": {
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "mCyXusjzYCHZHSbI",
+  "tags": [
+    {
+      "updatedAt": "2026-10-16T10:20:03.390Z",
+      "createdAt": "2026-10-16T10:20:03.390Z",
+      "id": "ZWuU73B7KrXLvlnh",
+      "name": "n8n-book"
+    }
+  ]
+}

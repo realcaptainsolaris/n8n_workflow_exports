@@ -1,0 +1,110 @@
+{
+  "name": "04 Webhook Kontaktformular",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kontaktformular",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -272,
+        0
+      ],
+      "id": "49936eac-9300-434b-b90e-42ccd2c4f082",
+      "name": "Webhook",
+      "webhookId": "e069353c-9bd4-4d6b-be2b-18406d1c88fa"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b8aa5cbf-0d5b-4ff3-b67b-cc7fc47cdf51",
+              "name": "customerName",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "3cd7f282-f36b-40db-ae8b-7bb9a25ffe05",
+              "name": "responseMessage",
+              "value": "=Vielen Dank {{ $json.body.name }}, deine Anfrage wurde entgegengenommen.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -80,
+        0
+      ],
+      "id": "51ddef30-f65f-448a-a1bb-cf3f8a34229b",
+      "name": "Formulardaten verarbeiten"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"message\": \"{{ $json.responseMessage }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        144,
+        0
+      ],
+      "id": "c083ba44-ae6f-4556-91ef-ed17bf311438",
+      "name": "Antwort senden"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Formulardaten verarbeiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formulardaten verarbeiten": {
+      "main": [
+        [
+          {
+            "node": "Antwort senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cb898455-cde7-4e55-92d6-e21fdcdfae21",
+  "meta": {
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "XsoWwlrZP2arDecm",
+  "tags": [
+    {
+      "updatedAt": "2026-10-16T10:20:03.390Z",
+      "createdAt": "2026-10-16T10:20:03.390Z",
+      "id": "ZWuU73B7KrXLvlnh",
+      "name": "n8n-book"
+    }
+  ]
+}

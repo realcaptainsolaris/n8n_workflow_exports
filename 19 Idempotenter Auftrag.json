@@ -1,0 +1,272 @@
+{
+  "name": "19 Idempotenter Auftrag",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        -464
+      ],
+      "id": "7c7bd53e-53d0-4633-ba70-465ff0084b2e",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1f1f7985-e376-4409-9be6-b3c5775369bf",
+              "name": "orderId",
+              "value": "ORD-2026-001",
+              "type": "string"
+            },
+            {
+              "id": "4fe91e79-2aad-4c1b-a138-0a4d2c386b98",
+              "name": "customerEmail",
+              "value": "anna@example.com",
+              "type": "string"
+            },
+            {
+              "id": "d18b6734-7083-43b8-92e7-e8ac58e13da1",
+              "name": "amount",
+              "value": 129.9,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -80,
+        -464
+      ],
+      "id": "442958fb-560e-44ae-839d-5643891bee85",
+      "name": "Auftrag vorbereiten"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "HYtOMgLZ3VSoxvXH",
+          "mode": "list",
+          "cachedResultName": "processed_orders",
+          "cachedResultUrl": "/projects/bEf9bnfWFH24oDbv/datatables/HYtOMgLZ3VSoxvXH"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "orderId",
+              "keyValue": "={{ $json.orderId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        144,
+        -464
+      ],
+      "id": "8a71afd4-3d32-47af-97c6-b449950b66c6",
+      "name": "Auftrag bereits verarbeitet?",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "815d188a-8a2f-4d9f-91cb-c7970143a332",
+              "leftValue": "={{ $json.orderId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -256,
+        -208
+      ],
+      "id": "aeee6d1e-1c08-4a64-8c0b-5f553e983436",
+      "name": "Auftrag ist neu?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eb7fd94b-acac-4d18-bbe5-9f45c8a79ea6",
+              "name": "orderId",
+              "value": "=ORD-2026-001",
+              "type": "string"
+            },
+            {
+              "id": "dc311e03-3151-4ac4-a415-804a1f59c487",
+              "name": "status",
+              "value": "processed",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        0,
+        -224
+      ],
+      "id": "4f072fbf-3374-470e-b67d-f6bb94aacd65",
+      "name": "Auftrag verarbeiten"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "HYtOMgLZ3VSoxvXH",
+          "mode": "list",
+          "cachedResultName": "processed_orders",
+          "cachedResultUrl": "/projects/bEf9bnfWFH24oDbv/datatables/HYtOMgLZ3VSoxvXH"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "orderId": "={{ $json.orderId }}",
+            "processedAt": "={{ $now }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "orderId",
+              "displayName": "orderId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "processedAt",
+              "displayName": "processedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        -224
+      ],
+      "id": "15713dcc-eae4-4739-9ee4-92071b3a403a",
+      "name": "Auftrag als verarbeitet speichern"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Auftrag vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auftrag vorbereiten": {
+      "main": [
+        [
+          {
+            "node": "Auftrag bereits verarbeitet?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auftrag bereits verarbeitet?": {
+      "main": [
+        [
+          {
+            "node": "Auftrag ist neu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auftrag ist neu?": {
+      "main": [
+        [
+          {
+            "node": "Auftrag verarbeiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auftrag verarbeiten": {
+      "main": [
+        [
+          {
+            "node": "Auftrag als verarbeitet speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4161decb-6bee-4e81-8c14-9a33f3f8e897",
+  "meta": {
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "dva2adQTPmjyUR8o",
+  "tags": [
+    {
+      "updatedAt": "2026-10-16T10:20:03.390Z",
+      "createdAt": "2026-10-16T10:20:03.390Z",
+      "id": "ZWuU73B7KrXLvlnh",
+      "name": "n8n-book"
+    }
+  ]
+}

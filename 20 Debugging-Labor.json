@@ -1,0 +1,174 @@
+{
+  "name": "20 Debugging-Labor",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -496
+      ],
+      "id": "111f3c69-06ff-4ed0-bb25-bd19c55c29f6",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1d6e739e-b8d9-4e6a-a6a1-9836d785a190",
+              "name": "customerId",
+              "value": "C-1001",
+              "type": "string"
+            },
+            {
+              "id": "95058203-310d-46d0-bde1-8dc27971cfcd",
+              "name": "name",
+              "value": "Anna Beispiel",
+              "type": "string"
+            },
+            {
+              "id": "8bcef835-cc61-40ce-b47a-538cdab275c0",
+              "name": "amount",
+              "value": 20,
+              "type": "number"
+            },
+            {
+              "id": "18035c6d-ca14-4da0-9604-da19079662ba",
+              "name": "status",
+              "value": "active",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -96,
+        -496
+      ],
+      "id": "eb8419fb-1a0c-419f-86a9-8a4ce7a564de",
+      "name": "Testdaten"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ccd716d7-dfce-41d8-b7db-4b3cec280b33",
+              "name": "customer",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "3fb93387-fa5c-4aed-8afd-40df55f3e514",
+              "name": "totalAmount",
+              "value": "={{ $json.amount }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        128,
+        -496
+      ],
+      "id": "e3f595e1-98e6-49b5-b0a7-4f91ebd83460",
+      "name": "Bestellung aufbereiten"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "12e099e7-5479-4c49-82f0-01356da4fdf0",
+              "leftValue": "={{ $json.totalAmount }}",
+              "rightValue": 100,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -272,
+        -256
+      ],
+      "id": "108a2960-c087-45ed-a85c-e8729d27d9d4",
+      "name": "Mindestbestellwert prüfen"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Testdaten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Testdaten": {
+      "main": [
+        [
+          {
+            "node": "Bestellung aufbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellung aufbereiten": {
+      "main": [
+        [
+          {
+            "node": "Mindestbestellwert prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ed4a6e56-ae6a-4416-ae91-6173ce02b8da",
+  "meta": {
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "IKYPlpsWQmtICDM4",
+  "tags": [
+    {
+      "updatedAt": "2026-10-16T10:20:03.390Z",
+      "createdAt": "2026-10-16T10:20:03.390Z",
+      "id": "ZWuU73B7KrXLvlnh",
+      "name": "n8n-book"
+    }
+  ]
+}

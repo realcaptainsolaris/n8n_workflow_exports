@@ -1,0 +1,438 @@
+{
+  "name": "17 Robuster API Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        -112
+      ],
+      "id": "59cd436f-6408-40fd-a9ef-fa70e3baa1bb",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f38060dc-5d5d-4699-aee9-7e52c48d5441",
+              "name": "orderId",
+              "value": "ORD-2026-001",
+              "type": "string"
+            },
+            {
+              "id": "c8aa7dd3-eb63-4837-8ded-e06f95f360ee",
+              "name": "customerEmail",
+              "value": "anna@example.com",
+              "type": "string"
+            },
+            {
+              "id": "f6dcc381-5de5-4cbe-9cb5-3b3655505bbd",
+              "name": "amount",
+              "value": 129.9,
+              "type": "number"
+            },
+            {
+              "id": "80763ec3-e42c-4c52-b34a-0cc77fecdc1c",
+              "name": "retryCount",
+              "value": 0,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -176,
+        -112
+      ],
+      "id": "b6173ac7-283e-4553-b261-dde23d8bdb32",
+      "name": "Testauftrag vorbereiten"
+    },
+    {
+      "parameters": {
+        "url": "https://httpbin.org/status/500",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        144,
+        -112
+      ],
+      "id": "951d8bcd-45a4-42a2-a534-b6e203b33f5e",
+      "name": "Bestellung an API senden",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "17a12290-bd38-4480-80be-2ee4db283701",
+              "name": "orderId",
+              "value": "={{ $json.orderId }}",
+              "type": "string"
+            },
+            {
+              "id": "6a5a744a-321c-47d5-84fb-e652718749fd",
+              "name": "errorType",
+              "value": "={{ $json.error.name }}",
+              "type": "string"
+            },
+            {
+              "id": "76cd324c-bfa7-4bb6-b8ac-f24b092371f2",
+              "name": "errorMessage",
+              "value": "={{ $json.details.message }}",
+              "type": "string"
+            },
+            {
+              "id": "17ccf9b5-9cae-467c-9f38-9a5a215cec1d",
+              "name": "httpStatus",
+              "value": "={{ $json.error.status }}",
+              "type": "number"
+            },
+            {
+              "id": "7f214988-73c6-42a3-a979-7a63182e2523",
+              "name": "retryCount",
+              "value": "={{ $json.retryCount }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -400,
+        144
+      ],
+      "id": "0a5d1140-5293-4b55-8a56-57be566bf357",
+      "name": "Fehlerkontext aufbereiten"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.httpStatus }}",
+                    "rightValue": 404,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "id": "5da7f788-a234-4e47-a34c-7f0b1c0ae754"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "268527b6-f399-4093-bd4e-ce4159508fdd",
+                    "leftValue": "={{ $json.httpStatus }}",
+                    "rightValue": 500,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -192,
+        144
+      ],
+      "id": "9b908ba7-1b58-4cbb-a2c4-02d2a5c0e21c",
+      "name": "Fehler klassifizieren"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -176,
+        384
+      ],
+      "id": "e374476b-bb7e-44ea-be6d-eff7ada8a8a0",
+      "name": "Vor Retry warten",
+      "webhookId": "dd0ec47a-18db-4b68-bade-4471354b3927"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "411452de-10f2-4610-ae1b-8bf2302bd53b",
+              "name": "orderId",
+              "value": "={{ $json.orderId }}",
+              "type": "string"
+            },
+            {
+              "id": "3d068d83-05b8-4553-870b-d82702f101eb",
+              "name": "retryCount",
+              "value": "={{ Number($json.retryCount) + 1 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -176,
+        640
+      ],
+      "id": "a2c3aa63-bb90-491f-86e7-efcc7964332f",
+      "name": "Retry vorbereiten"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "04044696-a407-48d4-8ac4-d87ee984df80",
+              "leftValue": "={{ $json.retryCount }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -416,
+        400
+      ],
+      "id": "2de416c3-a541-4577-8201-599fc23c16db",
+      "name": "Retry erlaubt?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0102239a-0cea-480d-afa4-086ae6b67658",
+              "name": "orderId",
+              "value": "={{ $json.orderId }}",
+              "type": "string"
+            },
+            {
+              "id": "160ab18f-f9e8-4bb6-b9a5-15ad3dedc0fd",
+              "name": "retryCount",
+              "value": "={{ $json.retryCount }}",
+              "type": "number"
+            },
+            {
+              "id": "982f3631-3343-43b3-a480-6479721c7aed",
+              "name": "status",
+              "value": "failed",
+              "type": "string"
+            },
+            {
+              "id": "259bc507-5618-4777-9f78-6b7e7f60df46",
+              "name": "message",
+              "value": "Maximum retry attempts reached",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -416,
+        640
+      ],
+      "id": "d8451f1d-d029-4dc2-bd0a-7e20c03a0fe6",
+      "name": "Retry fehlgeschlagen"
+    },
+    {
+      "parameters": {
+        "path": "robust-api-test",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -416,
+        -272
+      ],
+      "id": "c47c815f-1a5e-468d-893f-ecb7c1662424",
+      "name": "Webhook",
+      "webhookId": "1ceef069-014d-47e4-b585-b75227d12294"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Testauftrag vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Testauftrag vorbereiten": {
+      "main": [
+        [
+          {
+            "node": "Bestellung an API senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellung an API senden": {
+      "main": [
+        [],
+        []
+      ]
+    },
+    "Fehlerkontext aufbereiten": {
+      "main": [
+        [
+          {
+            "node": "Fehler klassifizieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fehler klassifizieren": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Retry vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vor Retry warten": {
+      "main": [
+        [
+          {
+            "node": "Bestellung an API senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retry vorbereiten": {
+      "main": [
+        [
+          {
+            "node": "Retry erlaubt?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retry erlaubt?": {
+      "main": [
+        [
+          {
+            "node": "Vor Retry warten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retry fehlgeschlagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Testauftrag vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "l56qljtNgALahFzi",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "c744d4bf-7c8b-4dfe-a6e9-e4ce00db634c",
+  "meta": {
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "kbw5haASYLsRgIbR",
+  "tags": [
+    {
+      "updatedAt": "2026-10-16T10:20:03.390Z",
+      "createdAt": "2026-10-16T10:20:03.390Z",
+      "id": "ZWuU73B7KrXLvlnh",
+      "name": "n8n-book"
+    }
+  ]
+}

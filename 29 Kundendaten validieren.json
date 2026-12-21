@@ -1,0 +1,84 @@
+{
+  "name": "29 Kundendaten validieren",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "customer_id"
+            },
+            {
+              "name": "name"
+            },
+            {
+              "name": "email"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -960,
+        -1520
+      ],
+      "id": "c3acbd02-4311-4505-9925-272653fb5b27",
+      "name": "Kundendaten empfangen"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item, index) => {\n  const customer = item.json;\n  const errors = [];\n\n  if (typeof customer.name !== \"string\" || !customer.name.trim()) {\n    errors.push({\n      field: \"name\",\n      code: \"NAME_REQUIRED\",\n      message: \"Der Name darf nicht leer sein.\",\n    });\n  }\n\n  // Einfache Formatprüfung, kein Nachweis der Erreichbarkeit.\n  const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n\n  if (\n    typeof customer.email !== \"string\" ||\n    !emailPattern.test(customer.email)\n  ) {\n    errors.push({\n      field: \"email\",\n      code: \"EMAIL_INVALID\",\n      message: \"Die E-Mail-Adresse hat kein gültiges Format.\",\n    });\n  }\n\n  return {\n    json: {\n      ...customer,\n      validation: {\n        valid: errors.length === 0,\n        errors,\n      },\n    },\n    pairedItem: { item: index },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -736,
+        -1520
+      ],
+      "id": "353ade39-3386-4ce6-8863-f1051226c2f6",
+      "name": "Kundendaten prüfen"
+    },
+    {
+      "parameters": {
+        "content": "## Schnittstelle: Kundendaten validieren\n\nEingabe pro Item:\n- customer_id: String, wird unverändert zurückgegeben\n- name: String, darf nicht leer sein oder nur Leerzeichen enthalten\n- email: String, einfache Formatprüfung\n\nAusgabe pro Item:\n- Eingabefelder\n- validation.valid: Boolean\n- validation.errors: Liste mit field, code und message\n\nFachlich ungültige Daten werden als Ergebnis zurückgegeben.\nKeine Speicherung und kein Nachrichtenversand.\nDie E-Mail-Prüfung bestätigt keine Erreichbarkeit.",
+        "height": 432,
+        "width": 576
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        -1696
+      ],
+      "id": "fd26c0be-93ee-46b7-b22e-53d26318f9ae",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Kundendaten empfangen": {
+      "main": [
+        [
+          {
+            "node": "Kundendaten prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2b9ec9b1-49d7-4826-943a-ec9913abb4da",
+  "meta": {
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "9YwbReyZVhKelOoS",
+  "tags": []
+}

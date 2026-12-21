@@ -1,0 +1,397 @@
+{
+  "name": "24 Human in the Loop",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        -480
+      ],
+      "id": "50e251cf-3eed-4b45-93c7-7ad487747075",
+      "name": "Testanfrage starten"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5b086439-e7f4-4f75-9edf-228b1bac15e6",
+              "name": "ticket_id",
+              "value": "TICKET-2026-003",
+              "type": "string"
+            },
+            {
+              "id": "c557277d-2398-4491-8e44-c673f7fcde86",
+              "name": "customer",
+              "value": "Meyer Maschinenbau GmbH",
+              "type": "string"
+            },
+            {
+              "id": "b3312d5b-3bf0-4d96-a141-236518f8cb26",
+              "name": "message",
+              "value": "Hallo, können Sie mir bestätigen, dass Northstar Cloud ab Januar 2027 kostenlos angeboten wird? Ein Kollege hat mir erzählt, dass die Preise abgeschafft werden sollen.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -272,
+        -480
+      ],
+      "id": "c612034a-5330-4c0b-8950-a8cfab2a6701",
+      "name": "Kundenanfrage"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Analysiere die folgende Kundenanfrage.\n\nKundenanfrage:\n{{ $json.message }}\n\nErstelle einen Antwortvorschlag für den Kunden und bewerte gleichzeitig,\nob der Fall automatisch verarbeitet werden darf oder von einem Menschen\ngeprüft werden muss.\n\nBeachte:\n- Behaupte keine Ursache, die nicht aus der Anfrage hervorgeht.\n- Behaupte nicht, dass eine technische Aktion bereits durchgeführt wurde.\n- Ein Produktionsausfall oder ein nicht verfügbarer geschäftskritischer\n  Dienst erfordert eine menschliche Prüfung.\n\nGib ausschließlich gültiges JSON in dieser Struktur zurück:\n\n{\n  \"category\": \"string\",\n  \"risk\": \"low | medium | high\",\n  \"needs_review\": true,\n  \"review_reason\": \"string\",\n  \"suggested_response\": \"string\"\n}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"category\": {\n      \"type\": \"string\"\n    },\n    \"risk\": {\n      \"type\": \"string\",\n      \"enum\": [\"low\", \"medium\", \"high\"]\n    },\n    \"needs_review\": {\n      \"type\": \"boolean\"\n    },\n    \"review_reason\": {\n      \"type\": \"string\"\n    },\n    \"suggested_response\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"category\",\n    \"risk\",\n    \"needs_review\",\n    \"review_reason\",\n    \"suggested_response\"\n  ],\n  \"additionalProperties\": false\n}"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        -80,
+        -480
+      ],
+      "id": "e192ebf4-5837-4213-b6f8-e59cc9edd1cd",
+      "name": "Anfrage analysieren",
+      "credentials": {
+        "openAiApi": {
+          "id": "OT4ptdx7gY4JjzQZ",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "feb495a5-5fd2-4501-82e3-46565397c71d",
+              "leftValue": "={{ $json.output[0].content[0].text.needs_review }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        288,
+        -480
+      ],
+      "id": "44990f27-22b8-48d3-8084-19bbddac5f59",
+      "name": "Menschliche Prüfung erforderlich?"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "fromEmail": "hello@spielprinzip.com",
+        "toEmail": "hello@friendlybytes.net",
+        "subject": "=Freigabe erforderlich: {{ $('Kundenanfrage').item.json.ticket_id }}",
+        "message": "=Eine Kundenanfrage erfordert eine manuelle Prüfung.\n\nTicket:\n{{ $('Kundenanfrage').item.json.ticket_id }}\n\nKunde:\n{{ $('Kundenanfrage').item.json.customer }}\n\nKategorie:\n{{ $json.output[0].content[0].text.category }}\n\nRisiko:\n{{ $json.output[0].content[0].text.risk }}\n\nGrund für die Prüfung:\n{{ $json.output[0].content[0].text.review_reason }}\n\nVorgeschlagene Antwort:\n{{ $json.output[0].content[0].text.suggested_response }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -496,
+        -176
+      ],
+      "id": "019e724c-f67e-4a77-a77c-7a2aaec4dbd3",
+      "name": "Anfrage zur Freigabe senden",
+      "webhookId": "cc832adc-3f88-453e-899f-4bd61fcf990e",
+      "credentials": {
+        "smtp": {
+          "id": "bg14RmMYrZ5GAyXb",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "07313d9a-bd17-4710-be9d-d1825d7f53a0",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -272,
+        -176
+      ],
+      "id": "6bbcd0fc-7756-406c-adde-65714656337b",
+      "name": "Freigabe erteilt?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "425c0bd8-1859-4cdb-a524-e836cd9179a1",
+              "name": "ticket_id",
+              "value": "={{ $('Kundenanfrage').item.json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "a7c635ee-5a3a-4e6e-8885-a0e311d2052e",
+              "name": "satus",
+              "value": "approved",
+              "type": "string"
+            },
+            {
+              "id": "14966c41-4b15-4f3c-a527-8b60be50a1a2",
+              "name": "response",
+              "value": "={{ $('Anfrage analysieren').item.json.output[0].content[0].text.suggested_response }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -48,
+        -272
+      ],
+      "id": "f9431802-a9f8-4db5-a55a-30fac8f1c41f",
+      "name": "Freigegebene Antwort vorbereiten"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ae76114e-1f07-485b-8b24-2f2798a823cc",
+              "name": "ticket_id",
+              "value": "={{ $('Kundenanfrage').item.json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "450c32d7-c724-4cd7-b7d2-406568a70fde",
+              "name": "status",
+              "value": "rejected",
+              "type": "string"
+            },
+            {
+              "id": "d483f506-6a56-4181-bcb7-e3327f6b9ed4",
+              "name": "reason",
+              "value": "Manuelle Freigabe wurde abgelehnt.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -48,
+        -80
+      ],
+      "id": "7cdbfca1-7247-4267-9ba8-ebabc74684dd",
+      "name": "Anfrage abgelehnt"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "08ff130c-dcb7-44a5-a1fe-efd31539e951",
+              "name": "ticket_id",
+              "value": "={{ $('Kundenanfrage').item.json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "3c39e271-417a-4f41-8753-63c2e6b1a987",
+              "name": "status",
+              "value": "auto_approved",
+              "type": "string"
+            },
+            {
+              "id": "511fd627-0511-4321-8d07-4957ceb5ae32",
+              "name": "response",
+              "value": "={{ $('Anfrage analysieren').item.json.output[0].content[0].text.suggested_response }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        288,
+        -192
+      ],
+      "id": "0d3d33bd-2d36-4b40-945e-6ce9dff9938b",
+      "name": "Automatische Antwort vorbereiten"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Testanfrage starten": {
+      "main": [
+        [
+          {
+            "node": "Kundenanfrage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kundenanfrage": {
+      "main": [
+        [
+          {
+            "node": "Anfrage analysieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anfrage analysieren": {
+      "main": [
+        [
+          {
+            "node": "Menschliche Prüfung erforderlich?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Menschliche Prüfung erforderlich?": {
+      "main": [
+        [
+          {
+            "node": "Anfrage zur Freigabe senden",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Automatische Antwort vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anfrage zur Freigabe senden": {
+      "main": [
+        [
+          {
+            "node": "Freigabe erteilt?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freigabe erteilt?": {
+      "main": [
+        [
+          {
+            "node": "Freigegebene Antwort vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Anfrage abgelehnt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "222f9bc0-b2f2-4f1a-8e25-7531c78e2d86",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "01d226d84e928c01ac3e09412364503d42e891e89a3dbe4fe5b85b9b2cb9e981"
+  },
+  "nodeGroups": [],
+  "id": "lFaq4gpL4ZocXfcu",
+  "tags": [
+    {
+      "updatedAt": "2026-10-16T10:20:03.390Z",
+      "createdAt": "2026-10-16T10:20:03.390Z",
+      "id": "ZWuU73B7KrXLvlnh",
+      "name": "n8n-book"
+    }
+  ]
+}
